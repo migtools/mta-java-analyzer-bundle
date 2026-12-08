@@ -12,16 +12,6 @@ RUN unzip maven-index-data.zip && rm -rf maven-index-data.zip
 WORKDIR /jdtls
 RUN cp /cachi2/output/deps/generic/jdtls-product.tar.gz /jdtls/jdtls-product.tar.gz
 RUN tar -xvf jdtls-product.tar.gz --no-same-owner && chmod 755 /jdtls/bin/jdtls && rm -rf jdtls-product.tar.gz
-# Replace the bundled jsoup and commons-codec jars with fixed versions
-# (CVE-2026-75140, CVE-2026-119078). The jdt.ls distribution still ships
-# the vulnerable versions and the build is hermetic, so the replacement
-# jars are prefetched as cachi2 generic deps and swapped in here. Both
-# are OSGi bundles with the same Bundle-SymbolicName, so updating the
-# config.ini references is sufficient.
-RUN rm -f /jdtls/plugins/org.jsoup_1.23.2.jar /jdtls/plugins/org.apache.commons.commons-codec_1.22.1.jar \
-        && cp /cachi2/output/deps/generic/jsoup-1.24.1.jar /jdtls/plugins/org.jsoup_1.24.1.jar \
-        && cp /cachi2/output/deps/generic/commons-codec-1.23.0.jar /jdtls/plugins/org.apache.commons.commons-codec_1.23.0.jar \
-        && sed -i 's/org\.jsoup_1\.23\.2\.jar/org.jsoup_1.24.1.jar/g; s/org\.apache\.commons\.commons-codec_1\.22\.1\.jar/org.apache.commons.commons-codec_1.23.0.jar/g' /jdtls/config*/config.ini
 RUN cp /workspace/jdtls-bin-override/jdtls.py /jdtls/bin/jdtls.py
 
 FROM registry.redhat.io/ubi10:latest
